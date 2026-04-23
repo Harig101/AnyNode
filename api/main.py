@@ -4,7 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import StreamingResponse
+from fastapi.responses import StreamingResponse, HTMLResponse
 from engine import WorkflowEngine, RuntimeSettings
 
 app = FastAPI(title="AnyNode")
@@ -112,6 +112,56 @@ async def get_node_types():
 DIST = BASE / "web" / "dist"
 if DIST.exists():
     app.mount("/", StaticFiles(directory=str(DIST), html=True), name="spa")
+else:
+    # No production bundle — show a landing page that explains how to reach the UI.
+    _LANDING_HTML = """<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>AnyNode - API only</title>
+<style>
+  body { font-family: -apple-system, Segoe UI, sans-serif; background: #0c0c0e; color: #e5e5ea;
+         display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; padding:24px; }
+  .card { max-width: 640px; background: #141418; border: 1px solid #2a2a30; border-radius: 12px; padding: 32px; }
+  h1 { margin: 0 0 8px; font-size: 22px; color: #a855f7; }
+  h2 { font-size: 14px; color: #8a8a92; margin: 24px 0 8px; text-transform: uppercase; letter-spacing: 1px; }
+  p  { line-height: 1.6; color: #cfcfd4; margin: 6px 0; }
+  code, pre { background: #0c0c0f; border: 1px solid #26262c; border-radius: 4px;
+              font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+  code { padding: 2px 6px; }
+  pre  { padding: 12px; overflow-x: auto; white-space: pre; }
+  a { color: #a855f7; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .ok { color: #22c55e; }
+</style></head><body><div class="card">
+<h1>AnyNode backend is running <span class="ok">✓</span></h1>
+<p>API 在 <code>http://localhost:8500</code>，但还没有前端可服务。你有两个选择：</p>
+
+<h2>选项 1 · 启动前端开发服务器（推荐）</h2>
+<pre>cd web
+npm install      # 首次运行
+npm run dev</pre>
+<p>然后打开 <a href="http://localhost:5173">http://localhost:5173</a>。</p>
+
+<h2>选项 2 · 构建生产包，由此后端一起托管</h2>
+<pre>cd web
+npm install
+npm run build</pre>
+<p>重启 <code>python api/main.py</code>，再访问此 URL。</p>
+
+<h2>一键脚本</h2>
+<p>直接运行 <code>start.command</code>（macOS/Linux）或 <code>start.bat</code>（Windows）可同时启动前后端。</p>
+
+<p style="margin-top:24px; color:#55555c; font-size:12px;">
+  Available API endpoints: <code>/api/run</code>, <code>/api/stream/{job_id}</code>,
+  <code>/api/upload</code>, <code>/api/workflows</code>, <code>/api/node-types</code>
+</p>
+</div></body></html>"""
+
+    @app.get("/", response_class=HTMLResponse)
+    async def landing():
+        return _LANDING_HTML
+
+    @app.get("/favicon.ico")
+    async def favicon():
+        return HTMLResponse(status_code=204)
 
 if __name__ == "__main__":
     import uvicorn, threading, webbrowser, time
