@@ -1,0 +1,39 @@
+# ── Python ──
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── Node / Vite ──
+node_modules/
+dist/
+.vite/
+*.local
+
+# ── User uploads & runtime artifacts ──
+uploads/*
+!uploads/.gitkeep
+workflows/*
+!workflows/.gitkeep
+
+# ── Env / secrets ──
+.env
+.env.*
+!.env.example
+
+# ── IDE / OS ──
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# ── Logs ──
+*.log
+logs/
